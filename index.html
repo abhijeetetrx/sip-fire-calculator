@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIP &amp; FIRE Calculator India — Wealth &amp; Financial Independence Planner</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Toast Notification (replaces alert()) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg transition-all duration-300">
+    <svg class="h-4 w-4 shrink-0 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toastMessage">Action completed!</span>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-600 text-white shadow-sm shadow-indigo-200">
+          <!-- Growth Trend Icon -->
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">SIP &amp; FIRE Calculator India</h1>
+          <p class="text-xs text-slate-500">Systematic Investment Plan &amp; Financial Independence Planner (₹)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Subtle Auto-Save Status Indicator -->
+        <div
+          id="autoSaveIndicator"
+          class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/70 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 transition-all duration-300"
+          title="Your inputs are automatically saved in this browser"
+        >
+          <span id="autoSaveDot" class="h-2 w-2 rounded-full bg-emerald-500 transition-transform duration-300"></span>
+          <span id="autoSaveText">Auto-saved</span>
+        </div>
+
+        <button
+          id="resetBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 active:scale-95"
+        >
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Reset Defaults
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Container -->
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+
+    <!-- 2-Column Responsive Dashboard Layout -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+
+      <!-- =================================================================== -->
+      <!-- LEFT COLUMN: SIP Investment Controls & FIRE Goal Settings           -->
+      <!-- =================================================================== -->
+      <div class="space-y-6 lg:col-span-5">
+
+        <!-- Card 1: SIP Investment Controls -->
+        <section class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+          <div class="mb-5 flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">SIP Investment Parameters</h2>
+              <p class="text-xs text-slate-500">Monthly compounding with annual step-up</p>
+            </div>
+            <span class="rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700">SIP Engine</span>
+          </div>
+
+          <div class="space-y-5">
+
+            <!-- 1. Monthly SIP Amount -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-3">
+                <label for="sipAmountInput" class="text-sm font-semibold text-slate-700">Monthly SIP Amount</label>
+                <div class="flex items-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 focus-within:border-indigo-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-indigo-100">
+                  <span class="mr-1 text-sm font-semibold text-indigo-600">₹</span>
+                  <input
+                    id="sipAmountInput"
+                    type="number"
+                    min="500"
+                    max="500000"
+                    step="500"
+                    value="25000"
+                    class="w-24 bg-transparent text-right text-sm font-bold text-slate-900 tabular-nums focus:outline-none"
+                  />
+                </div>
+              </div>
+              <input
+                id="sipAmountSlider"
+                type="range"
+                min="500"
+                max="500000"
+                step="500"
+                value="25000"
+                class="h-2 w-full cursor-pointer rounded-lg bg-slate-200 accent-indigo-600"
+              />
+              <div class="flex justify-between text-[11px] font-medium text-slate-400">
+                <span>₹500</span>
+                <span id="sipAmountFormatted" class="font-semibold text-indigo-600">₹25,000 / month</span>
+                <span>₹5,00,000</span>
+              </div>
+            </div>
+
+            <!-- 2. Expected Annual Return -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-3">
+                <label for="returnRateInput" class="text-sm font-semibold text-slate-700">Expected Annual Return</label>
+                <div class="flex items-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 focus-within:border-indigo-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-indigo-100">
+                  <input
+                    id="returnRateInput"
+                    type="number"
+                    min="1"
+                    max="30"
+                    step="0.5"
+                    value="12"
+                    class="w-16 bg-transparent text-right text-sm font-bold text-slate-900 tabular-nums focus:outline-none"
+                  />
+                  <span class="ml-1 text-sm font-semibold text-indigo-600">%</span>
+                </div>
+              </div>
+              <input
+                id="returnRateSlider"
+                type="range"
+                min="1"
+                max="30"
+                step="0.5"
+                value="12"
+                class="h-2 w-full cursor-pointer rounded-lg bg-slate-200 accent-indigo-600"
+              />
+              <div class="flex justify-between text-[11px] font-medium text-slate-400">
+                <span>1%</span>
+                <span>15%</span>
+                <span>30%</span>
+              </div>
+            </div>
+
+            <!-- 3. Investment Period -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-3">
+                <label for="yearsInput" class="text-sm font-semibold text-slate-700">Investment Period</label>
+                <div class="flex items-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 focus-within:border-indigo-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-indigo-100">
+                  <input
+                    id="yearsInput"
+                    type="number"
+                    min="1"
+                    max="40"
+                    step="1"
+                    value="20"
+                    class="w-14 bg-transparent text-right text-sm font-bold text-slate-900 tabular-nums focus:outline-none"
+                  />
+                  <span class="ml-1.5 text-xs font-semibold text-slate-500">Yrs</span>
+                </div>
+              </div>
+              <input
+                id="yearsSlider"
+                type="range"
+                min="1"
+                max="40"
+                step="1"
+                value="20"
+                class="h-2 w-full cursor-pointer rounded-lg bg-slate-200 accent-indigo-600"
+              />
+              <div class="flex justify-between text-[11px] font-medium text-slate-400">
+                <span>1 Yr</span>
+                <span>20 Yrs</span>
+                <span>40 Yrs</span>
+              </div>
+            </div>
+
+            <!-- 4. Annual Step-Up -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <label for="stepUpInput" class="text-sm font-semibold text-slate-700">Annual Step-Up</label>
+                  <p class="text-[11px] text-slate-400">Yearly increase in monthly SIP</p>
+                </div>
+                <div class="flex items-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 focus-within:border-emerald-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-100">
+                  <input
+                    id="stepUpInput"
+                    type="number"
+                    min="0"
+                    max="30"
+                    step="1"
+                    value="10"
+                    class="w-14 bg-transparent text-right text-sm font-bold text-slate-900 tabular-nums focus:outline-none"
+                  />
+                  <span class="ml-1 text-sm font-semibold text-emerald-600">%</span>
+                </div>
+              </div>
+              <input
+                id="stepUpSlider"
+                type="range"
+                min="0"
+                max="30"
+                step="1"
+                value="10"
+                class="h-2 w-full cursor-pointer rounded-lg bg-slate-200 accent-emerald-600"
+              />
+              <div class="flex justify-between text-[11px] font-medium text-slate-400">
+                <span>0% (Fixed)</span>
+                <span>15%</span>
+                <span>30%</span>
+              </div>
+            </div>
+
+            <hr class="border-slate-100" />
+
+            <!-- 5. Collapsible Initial Lumpsum / Existing Corpus -->
+            <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
+              <button
+                id="lumpsumToggleBtn"
+                type="button"
+                aria-expanded="false"
+                class="flex w-full items-center justify-between text-left"
+              >
+                <div>
+                  <span class="text-sm font-semibold text-slate-800">Initial Lumpsum / Existing Corpus</span>
+                  <p id="lumpsumSummaryHint" class="text-[11px] font-medium text-slate-500">Optional • Currently ₹0</p>
+                </div>
+                <span id="lumpsumChevron" class="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-slate-500 shadow-sm transition-transform duration-200">
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </span>
+              </button>
+
+              <div id="lumpsumPanel" class="mt-4 hidden space-y-2.5 border-t border-slate-200/80 pt-4">
+                <div class="flex items-center justify-between gap-3">
+                  <label for="lumpsumInput" class="text-xs font-semibold text-slate-600">Existing Corpus</label>
+                  <div class="flex items-center rounded-xl border border-slate-200 bg-white px-3 py-1.5 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-100">
+                    <span class="mr-1 text-sm font-semibold text-indigo-600">₹</span>
+                    <input
+                      id="lumpsumInput"
+                      type="number"
+                      min="0"
+                      max="10000000"
+                      step="50000"
+                      value="0"
+                      class="w-28 bg-transparent text-right text-sm font-bold text-slate-900 tabular-nums focus:outline-none"
+                    />
+                  </div>
+                </div>
+                <input
+                  id="lumpsumSlider"
+                  type="range"
+                  min="0"
+                  max="10000000"
+                  step="50000"
+                  value="0"
+                  class="h-2 w-full cursor-pointer rounded-lg bg-slate-200 accent-indigo-600"
+                />
+                <div class="flex justify-between text-[11px] font-medium text-slate-400">
+                  <span>₹0</span>
+                  <span id="lumpsumFormatted" class="font-semibold text-indigo-600">₹0</span>
+                  <span>₹1 Cr</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 6. Adjust for Inflation Toggle (Default ON) -->
+            <div class="rounded-xl border border-amber-200/80 bg-amber-50/40 p-4">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <span class="text-sm font-semibold text-slate-800">Adjust for Inflation</span>
+                  <p class="text-[11px] text-slate-500">Escalates FIRE Target &amp; shows Today's ₹ value</p>
+                </div>
+                <label class="relative inline-flex cursor-pointer items-center">
+                  <input id="inflationToggle" type="checkbox" checked class="peer sr-only" />
+                  <div class="h-6 w-11 rounded-full bg-slate-300 transition-colors after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-all peer-checked:bg-amber-500 peer-checked:after:translate-x-5 peer-focus:ring-2 peer-focus:ring-amber-200"></div>
+                </label>
+              </div>
+
+              <div id="inflationPanel" class="mt-4 space-y-2 border-t border-amber-200/60 pt-3.5">
+                <div class="flex items-center justify-between gap-3">
+                  <label for="inflationRateInput" class="text-xs font-semibold text-slate-600">Expected Inflation Rate</label>
+                  <div class="flex items-center rounded-xl border border-amber-200 bg-white px-3 py-1.5 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-100">
+                    <input
+                      id="inflationRateInput"
+                      type="number"
+                      min="1"
+                      max="15"
+                      step="0.5"
+                      value="6"
+                      class="w-14 bg-transparent text-right text-sm font-bold text-slate-900 tabular-nums focus:outline-none"
+                    />
+                    <span class="ml-1 text-sm font-semibold text-amber-600">%</span>
+                  </div>
+                </div>
+                <input
+                  id="inflationRateSlider"
+                  type="range"
+                  min="1"
+                  max="15"
+                  step="0.5"
+                  value="6"
+                  class="h-2 w-full cursor-pointer rounded-lg bg-amber-100 accent-amber-500"
+                />
+                <div class="flex justify-between text-[11px] font-medium text-slate-400">
+                  <span>1%</span>
+                  <span>6% (India Avg)</span>
+                  <span>15%</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Card 2: FIRE Goal Settings -->
+        <section class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+          <div class="mb-5 flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">🔥 FIRE Goal Settings</h2>
+              <p class="text-xs text-slate-500">Define lifestyle expenses &amp; independence multiple</p>
+            </div>
+            <span class="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">India FIRE</span>
+          </div>
+
+          <div class="space-y-5">
+
+            <!-- 1. Current Age -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-3">
+                <label for="currentAgeInput" class="text-sm font-semibold text-slate-700">Current Age</label>
+                <div class="flex items-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 focus-within:border-indigo-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-indigo-100">
+                  <input
+                    id="currentAgeInput"
+                    type="number"
+                    min="18"
+                    max="70"
+                    step="1"
+                    value="35"
+                    class="w-14 bg-transparent text-right text-sm font-bold text-slate-900 tabular-nums focus:outline-none"
+                  />
+                  <span class="ml-1.5 text-xs font-semibold text-slate-500">Yrs</span>
+                </div>
+              </div>
+              <input
+                id="currentAgeSlider"
+                type="range"
+                min="18"
+                max="70"
+                step="1"
+                value="35"
+                class="h-2 w-full cursor-pointer rounded-lg bg-slate-200 accent-indigo-600"
+              />
+              <div class="flex justify-between text-[11px] font-medium text-slate-400">
+                <span>18 Yrs</span>
+                <span id="horizonAgeHint" class="font-semibold text-slate-600">Horizon ends at Age 55</span>
+                <span>70 Yrs</span>
+              </div>
+            </div>
+
+            <!-- 2. Current Monthly Expenses -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <label for="expensesInput" class="text-sm font-semibold text-slate-700">Current Monthly Expenses</label>
+                  <p id="annualExpensesLive" class="text-xs font-semibold text-emerald-600 tabular-nums">₹9.00 L / yr</p>
+                </div>
+                <div class="flex items-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 focus-within:border-indigo-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-indigo-100">
+                  <span class="mr-1 text-sm font-semibold text-indigo-600">₹</span>
+                  <input
+                    id="expensesInput"
+                    type="number"
+                    min="10000"
+                    max="1000000"
+                    step="5000"
+                    value="75000"
+                    class="w-24 bg-transparent text-right text-sm font-bold text-slate-900 tabular-nums focus:outline-none"
+                  />
+                </div>
+              </div>
+              <input
+                id="expensesSlider"
+                type="range"
+                min="10000"
+                max="1000000"
+                step="5000"
+                value="75000"
+                class="h-2 w-full cursor-pointer rounded-lg bg-slate-200 accent-indigo-600"
+              />
+              <div class="flex justify-between text-[11px] font-medium text-slate-400">
+                <span>₹10,000</span>
+                <span id="expensesFormatted" class="font-semibold text-slate-600">₹75,000 / mo</span>
+                <span>₹10,00,000</span>
+              </div>
+            </div>
+
+            <!-- 3. FIRE Lifestyle Presets & X-Multiplier -->
+            <div class="space-y-3 pt-1">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-semibold text-slate-700">FIRE Lifestyle Preset</span>
+                <span id="swrLiveBadge" class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 tabular-nums">3.03% SWR</span>
+              </div>
+
+              <!-- Preset Pill Buttons -->
+              <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <button
+                  type="button"
+                  data-fire-preset="25"
+                  class="fire-preset-btn rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2.5 text-center transition hover:border-indigo-300"
+                >
+                  <span class="block text-xs font-bold text-slate-800">Lean</span>
+                  <span class="block text-[10px] font-medium text-slate-500">25X • 4.0%</span>
+                </button>
+                <button
+                  type="button"
+                  data-fire-preset="33"
+                  class="fire-preset-btn rounded-xl border-2 border-indigo-600 bg-indigo-50 px-2.5 py-2.5 text-center shadow-sm transition"
+                >
+                  <span class="block text-xs font-bold text-indigo-800">Regular</span>
+                  <span class="block text-[10px] font-medium text-indigo-600">33X • 3.0%</span>
+                </button>
+                <button
+                  type="button"
+                  data-fire-preset="50"
+                  class="fire-preset-btn rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2.5 text-center transition hover:border-indigo-300"
+                >
+                  <span class="block text-xs font-bold text-slate-800">Fat FIRE</span>
+                  <span class="block text-[10px] font-medium text-slate-500">50X • 2.0%</span>
+                </button>
+                <button
+                  type="button"
+                  data-fire-preset="custom"
+                  class="fire-preset-btn rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2.5 text-center transition hover:border-indigo-300"
+                >
+                  <span class="block text-xs font-bold text-slate-800">Custom</span>
+                  <span class="block text-[10px] font-medium text-slate-500">15X–60X</span>
+                </button>
+              </div>
+
+              <!-- X-Multiplier Slider & Numeric Input -->
+              <div class="space-y-2 pt-1">
+                <div class="flex items-center justify-between gap-3">
+                  <label for="xMultiplierInput" class="text-xs font-semibold text-slate-600">Annual Expense Multiplier (X)</label>
+                  <div class="flex items-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 focus-within:border-indigo-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-indigo-100">
+                    <input
+                      id="xMultiplierInput"
+                      type="number"
+                      min="15"
+                      max="60"
+                      step="1"
+                      value="33"
+                      class="w-12 bg-transparent text-right text-sm font-bold text-slate-900 tabular-nums focus:outline-none"
+                    />
+                    <span class="ml-1 text-sm font-bold text-indigo-600">X</span>
+                  </div>
+                </div>
+                <input
+                  id="xMultiplierSlider"
+                  type="range"
+                  min="15"
+                  max="60"
+                  step="1"
+                  value="33"
+                  class="h-2 w-full cursor-pointer rounded-lg bg-slate-200 accent-indigo-600"
+                />
+                <div class="flex justify-between text-[11px] font-medium text-slate-400">
+                  <span>15X (6.7% SWR)</span>
+                  <span>33X (India Std)</span>
+                  <span>60X (1.7% SWR)</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- RIGHT COLUMN: FIRE Banner, 4-Card KPIs & Interactive Charts         -->
+      <!-- =================================================================== -->
+      <div class="space-y-6 lg:col-span-7">
+
+        <!-- 1. Dynamic FIRE Status Banner -->
+        <section id="fireStatusBanner" class="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50/80 via-white to-rose-50/40 p-5 shadow-sm transition-all sm:p-6">
+          <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="fireStatusBadge" class="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-3 py-1 text-xs font-bold text-white shadow-sm">
+                  ⏳ Calculating FIRE Status...
+                </span>
+                <span id="firePresetTag" class="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200">
+                  Regular FIRE (33X)
+                </span>
+              </div>
+              <p id="fireStatusSubtitle" class="pt-1 text-sm font-medium text-slate-700">
+                Calculating your projected trajectory against your FIRE target...
+              </p>
+            </div>
+            <div class="shrink-0 text-left sm:text-right">
+              <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">Horizon Progress</span>
+              <span id="fireProgressBig" class="text-2xl font-extrabold text-amber-600 tabular-nums">0.0%</span>
+            </div>
+          </div>
+
+          <!-- Visual Progress Bar -->
+          <div class="mt-4">
+            <div class="h-3 w-full overflow-hidden rounded-full bg-slate-200/80">
+              <div id="fireProgressBar" class="h-full rounded-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Surplus / Actionable Extra SIP Tip -->
+          <div id="fireActionRow" class="mt-4 flex flex-col justify-between gap-2 rounded-xl bg-white/85 px-4 py-3 text-xs ring-1 ring-slate-200/70 sm:flex-row sm:items-center">
+            <span id="fireActionText" class="font-medium text-slate-700"></span>
+            <span id="fireActionRight" class="font-semibold text-slate-500 tabular-nums"></span>
+          </div>
+        </section>
+
+        <!-- 2. 4-Card KPI Summary Grid -->
+        <section class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+          <!-- KPI 1: Total Invested -->
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition hover:border-indigo-200">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Invested</span>
+              <span class="h-2.5 w-2.5 rounded-full bg-indigo-500"></span>
+            </div>
+            <p id="kpiInvestedShort" class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums">₹0</p>
+            <p id="kpiInvestedExact" class="mt-1 text-xs font-medium text-slate-500 tabular-nums">₹0</p>
+          </div>
+
+          <!-- KPI 2: Est. Returns -->
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition hover:border-emerald-200">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Est. Returns</span>
+              <span id="kpiMultiplierBadge" class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 tabular-nums">1.0x</span>
+            </div>
+            <p id="kpiReturnsShort" class="mt-2 text-2xl font-extrabold tracking-tight text-emerald-600 tabular-nums">₹0</p>
+            <div class="mt-1 flex items-center justify-between gap-2">
+              <p id="kpiReturnsExact" class="text-xs font-medium text-slate-500 tabular-nums">₹0</p>
+              <span id="kpiGainPct" class="text-[11px] font-semibold text-emerald-600 tabular-nums">+0%</span>
+            </div>
+          </div>
+
+          <!-- KPI 3: Projected Corpus -->
+          <div class="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-600 to-indigo-700 p-5 text-white shadow-sm shadow-indigo-200/60">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-indigo-100">Projected Corpus</span>
+              <span class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white">Nominal</span>
+            </div>
+            <p id="kpiTotalShort" class="mt-2 text-2xl font-extrabold tracking-tight text-white tabular-nums">₹0</p>
+            <p id="kpiTotalExact" class="mt-0.5 text-xs font-medium text-indigo-100 tabular-nums">₹0</p>
+            <div id="kpiRealSubtitleRow" class="mt-2.5 flex items-center justify-between rounded-lg bg-white/15 px-2.5 py-1.5 text-[11px]">
+              <span class="font-medium text-amber-200">Today's ₹ Value:</span>
+              <span id="kpiRealShort" class="font-bold text-white tabular-nums">₹0</span>
+            </div>
+          </div>
+
+          <!-- KPI 4: FIRE Target Corpus -->
+          <div class="rounded-2xl border border-amber-200/90 bg-white p-5 shadow-sm transition hover:border-amber-300">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">FIRE Target Corpus</span>
+              <span class="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-600">Goal</span>
+            </div>
+            <p id="kpiFireTodayShort" class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums">₹0</p>
+            <p class="mt-0.5 text-[11px] font-medium text-slate-500">In Today's ₹ (<span id="kpiFireTodayExact" class="tabular-nums">₹0</span>)</p>
+            <div class="mt-2.5 flex items-center justify-between rounded-lg bg-rose-50/80 px-2.5 py-1.5 text-[11px]">
+              <span id="kpiFireFutureLabel" class="font-medium text-rose-700">Infl. Adj. (Yr 20):</span>
+              <span id="kpiFireFutureShort" class="font-bold text-rose-700 tabular-nums">₹0</span>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- 3. Interactive Chart.js Visualizations -->
+        <section class="grid grid-cols-1 gap-6 md:grid-cols-12">
+
+          <!-- Chart 1: Donut Chart (Invested vs. Returns) -->
+          <div class="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm md:col-span-5">
+            <div class="mb-4">
+              <h3 class="text-sm font-bold text-slate-900">Wealth Breakdown</h3>
+              <p class="text-xs text-slate-500">Invested vs. Returns share</p>
+            </div>
+            <div class="relative mx-auto flex h-48 w-full max-w-[200px] items-center justify-center">
+              <canvas id="donutChart"></canvas>
+              <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span class="text-[11px] font-medium text-slate-400">Returns Share</span>
+                <span id="donutCenterPct" class="text-xl font-extrabold text-emerald-600 tabular-nums">0%</span>
+              </div>
+            </div>
+            <div class="mt-4 space-y-2 border-t border-slate-100 pt-3 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="flex items-center gap-2 font-medium text-slate-600">
+                  <span class="h-2.5 w-2.5 rounded-full bg-indigo-500"></span>Invested Amount
+                </span>
+                <span id="legendInvestedPct" class="font-bold text-slate-800 tabular-nums">0%</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="flex items-center gap-2 font-medium text-slate-600">
+                  <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>Est. Returns
+                </span>
+                <span id="legendReturnsPct" class="font-bold text-slate-800 tabular-nums">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart 2: Year-by-Year Growth & FIRE Crossover Chart -->
+          <div class="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm md:col-span-7">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Growth &amp; FIRE Crossover</h3>
+                <p class="text-xs text-slate-500">Portfolio trajectory vs. FIRE Target</p>
+              </div>
+              <!-- Chart Mode Switcher -->
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+                <button
+                  id="chartTypeAreaBtn"
+                  type="button"
+                  class="rounded-lg bg-white px-2.5 py-1 text-indigo-700 shadow-sm transition"
+                >
+                  Area
+                </button>
+                <button
+                  id="chartTypeBarBtn"
+                  type="button"
+                  class="rounded-lg px-2.5 py-1 text-slate-500 transition hover:text-slate-800"
+                >
+                  Stacked Bar
+                </button>
+              </div>
+            </div>
+            <div class="relative h-64 w-full flex-1">
+              <canvas id="growthChart"></canvas>
+            </div>
+          </div>
+
+        </section>
+
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FULL-WIDTH YEAR-BY-YEAR BREAKDOWN TABLE & CSV EXPORT                  -->
+    <!-- ===================================================================== -->
+    <section class="mt-8 rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+      <div class="flex flex-col justify-between gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:px-6">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Year-by-Year Wealth &amp; FIRE Schedule</h2>
+          <p class="text-xs text-slate-500">Track compounding, Expense Multiple (X) milestones, and exact FIRE crossover year by year</p>
+        </div>
+        <button
+          id="downloadCsvBtn"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-indigo-200 transition hover:bg-indigo-700 active:scale-95"
+        >
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Download CSV
+        </button>
+      </div>
+
+      <div class="max-h-[520px] overflow-auto">
+        <table class="w-full min-w-[960px] border-collapse text-left text-sm">
+          <thead class="sticky top-0 z-10 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 shadow-sm">
+            <tr>
+              <th class="px-4 py-3.5">Year</th>
+              <th class="px-4 py-3.5 text-center">Age</th>
+              <th class="px-4 py-3.5 text-right">Yearly SIP</th>
+              <th class="px-4 py-3.5 text-right">Total Invested</th>
+              <th class="px-4 py-3.5 text-right">Portfolio Value</th>
+              <th id="thRealValue" class="px-4 py-3.5 text-right text-amber-700">Real Value (Today's ₹)</th>
+              <th id="thFireTarget" class="px-4 py-3.5 text-right text-rose-700">FIRE Target (Infl. Adj.)</th>
+              <th class="px-4 py-3.5 text-right text-indigo-700">Expense Multiple (X)</th>
+              <th class="px-4 py-3.5 text-right">FIRE Progress</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleTableBody" class="divide-y divide-slate-100 text-slate-700 tabular-nums">
+            <!-- Dynamically populated via JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer Disclaimer -->
+    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">
+      <p>Calculations use month-by-month compounding with SIP contributions at the beginning of each month. Expense Multiple (X) divides each year's Portfolio Value by that year's annual expenses (inflation-adjusted when enabled). Mutual fund investments are subject to market risks and taxation (LTCG/STCG).</p>
+    </footer>
+
+  </main>
+
+  <script>
+    /**
+     * SIP & FIRE Calculator India — Core Application Logic
+     * Supports monthly compounding with annual SIP step-up, existing lumpsum corpus,
+     * inflation adjustment, Lean/Regular/Fat/Custom FIRE X-multipliers, crossover
+     * detection, extra-SIP shortfall solver, Expense Multiple (X) milestone tracking,
+     * interactive Chart.js charts, and dynamic CSV export.
+     */
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. Default Configuration, Storage Key & State
+      // =========================================================================
+      const STORAGE_KEY = 'sip_fire_calculator_india_v1';
+
+      const DEFAULTS = {
+        sipAmount: 25000,
+        returnRate: 12,
+        years: 20,
+        stepUp: 10,
+        lumpsum: 0,
+        lumpsumOpen: false,
+        inflationEnabled: true,
+        inflationRate: 6,
+        currentAge: 35,
+        monthlyExpenses: 75000,
+        firePreset: 'regular', // 'lean' | 'regular' | 'fat' | 'custom'
+        xMultiplier: 33,
+        chartType: 'area', // 'area' or 'bar'
+      };
+
+      const FIRE_PRESETS = {
+        25: 'Lean FIRE',
+        33: 'Regular FIRE',
+        50: 'Fat FIRE',
+      };
+
+      const state = { ...DEFAULTS };
+      let currentSchedule = [];
+      let donutChartInstance = null;
+      let growthChartInstance = null;
+      let toastTimer = null;
+      let autoSavePulseTimer = null;
+      let isInitializing = true;
+
+      // =========================================================================
+      // 2. DOM Element References
+      // =========================================================================
+      const els = {
+        // Auto-save Indicator
+        autoSaveIndicator: document.getElementById('autoSaveIndicator'),
+        autoSaveDot: document.getElementById('autoSaveDot'),
+        autoSaveText: document.getElementById('autoSaveText'),
+
+        // Core SIP Inputs
+        sipAmountInput: document.getElementById('sipAmountInput'),
+        sipAmountSlider: document.getElementById('sipAmountSlider'),
+        sipAmountFormatted: document.getElementById('sipAmountFormatted'),
+
+        returnRateInput: document.getElementById('returnRateInput'),
+        returnRateSlider: document.getElementById('returnRateSlider'),
+
+        yearsInput: document.getElementById('yearsInput'),
+        yearsSlider: document.getElementById('yearsSlider'),
+
+        stepUpInput: document.getElementById('stepUpInput'),
+        stepUpSlider: document.getElementById('stepUpSlider'),
+
+        // Lumpsum Accordion
+        lumpsumToggleBtn: document.getElementById('lumpsumToggleBtn'),
+        lumpsumPanel: document.getElementById('lumpsumPanel'),
+        lumpsumChevron: document.getElementById('lumpsumChevron'),
+        lumpsumSummaryHint: document.getElementById('lumpsumSummaryHint'),
+        lumpsumInput: document.getElementById('lumpsumInput'),
+        lumpsumSlider: document.getElementById('lumpsumSlider'),
+        lumpsumFormatted: document.getElementById('lumpsumFormatted'),
+
+        // Inflation Toggle
+        inflationToggle: document.getElementById('inflationToggle'),
+        inflationPanel: document.getElementById('inflationPanel'),
+        inflationRateInput: document.getElementById('inflationRateInput'),
+        inflationRateSlider: document.getElementById('inflationRateSlider'),
+
+        // FIRE Goal Inputs
+        currentAgeInput: document.getElementById('currentAgeInput'),
+        currentAgeSlider: document.getElementById('currentAgeSlider'),
+        horizonAgeHint: document.getElementById('horizonAgeHint'),
+
+        expensesInput: document.getElementById('expensesInput'),
+        expensesSlider: document.getElementById('expensesSlider'),
+        annualExpensesLive: document.getElementById('annualExpensesLive'),
+        expensesFormatted: document.getElementById('expensesFormatted'),
+
+        xMultiplierInput: document.getElementById('xMultiplierInput'),
+        xMultiplierSlider: document.getElementById('xMultiplierSlider'),
+        swrLiveBadge: document.getElementById('swrLiveBadge'),
+        presetBtns: document.querySelectorAll('.fire-preset-btn'),
+
+        // FIRE Status Banner
+        fireStatusBanner: document.getElementById('fireStatusBanner'),
+        fireStatusBadge: document.getElementById('fireStatusBadge'),
+        firePresetTag: document.getElementById('firePresetTag'),
+        fireStatusSubtitle: document.getElementById('fireStatusSubtitle'),
+        fireProgressBig: document.getElementById('fireProgressBig'),
+        fireProgressBar: document.getElementById('fireProgressBar'),
+        fireActionRow: document.getElementById('fireActionRow'),
+        fireActionText: document.getElementById('fireActionText'),
+        fireActionRight: document.getElementById('fireActionRight'),
+
+        // KPI Cards
+        kpiInvestedShort: document.getElementById('kpiInvestedShort'),
+        kpiInvestedExact: document.getElementById('kpiInvestedExact'),
+        kpiReturnsShort: document.getElementById('kpiReturnsShort'),
+        kpiReturnsExact: document.getElementById('kpiReturnsExact'),
+        kpiMultiplierBadge: document.getElementById('kpiMultiplierBadge'),
+        kpiGainPct: document.getElementById('kpiGainPct'),
+        kpiTotalShort: document.getElementById('kpiTotalShort'),
+        kpiTotalExact: document.getElementById('kpiTotalExact'),
+        kpiRealSubtitleRow: document.getElementById('kpiRealSubtitleRow'),
+        kpiRealShort: document.getElementById('kpiRealShort'),
+        kpiFireTodayShort: document.getElementById('kpiFireTodayShort'),
+        kpiFireTodayExact: document.getElementById('kpiFireTodayExact'),
+        kpiFireFutureLabel: document.getElementById('kpiFireFutureLabel'),
+        kpiFireFutureShort: document.getElementById('kpiFireFutureShort'),
+
+        // Charts & Legends
+        donutCenterPct: document.getElementById('donutCenterPct'),
+        legendInvestedPct: document.getElementById('legendInvestedPct'),
+        legendReturnsPct: document.getElementById('legendReturnsPct'),
+        chartTypeAreaBtn: document.getElementById('chartTypeAreaBtn'),
+        chartTypeBarBtn: document.getElementById('chartTypeBarBtn'),
+        donutCanvas: document.getElementById('donutChart'),
+        growthCanvas: document.getElementById('growthChart'),
+
+        // Table & Actions
+        thRealValue: document.getElementById('thRealValue'),
+        thFireTarget: document.getElementById('thFireTarget'),
+        scheduleTableBody: document.getElementById('scheduleTableBody'),
+        downloadCsvBtn: document.getElementById('downloadCsvBtn'),
+        resetBtn: document.getElementById('resetBtn'),
+
+        // Toast
+        toast: document.getElementById('toast'),
+        toastMessage: document.getElementById('toastMessage'),
+      };
+
+      // =========================================================================
+      // 3. Indian Numbering System Formatting Utilities
+      // =========================================================================
+      const inrFormatter = new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        maximumFractionDigits: 0,
+      });
+
+      function formatINR(value) {
+        if (!isFinite(value) || isNaN(value)) return '₹0';
+        return inrFormatter.format(Math.round(value));
+      }
+
+      function formatIndianShort(value) {
+        if (!isFinite(value) || isNaN(value)) return '₹0';
+        const absVal = Math.abs(value);
+        const sign = value < 0 ? '-' : '';
+        if (absVal >= 1e7) {
+          return `${sign}₹${(absVal / 1e7).toFixed(2)} Cr`;
+        }
+        if (absVal >= 1e5) {
+          return `${sign}₹${(absVal / 1e5).toFixed(2)} L`;
+        }
+        return `${sign}${formatINR(absVal)}`;
+      }
+
+      function showToast(message) {
+        els.toastMessage.textContent = message;
+        els.toast.classList.remove('hidden');
+        els.toast.classList.add('flex');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.add('hidden');
+          els.toast.classList.remove('flex');
+        }, 2800);
+      }
+
+      // =========================================================================
+      // 3B. Browser Auto-Save (localStorage) Utilities
+      // =========================================================================
+      function clampNumber(val, min, max, fallback) {
+        const num = Number(val);
+        if (!isFinite(num) || isNaN(num)) return fallback;
+        return Math.min(Math.max(num, min), max);
+      }
+
+      function deriveFirePreset(x) {
+        if (x === 25) return 'lean';
+        if (x === 33) return 'regular';
+        if (x === 50) return 'fat';
+        return 'custom';
+      }
+
+      function pulseAutoSave() {
+        if (!els.autoSaveIndicator || !els.autoSaveDot) return;
+        els.autoSaveIndicator.classList.add('ring-2', 'ring-emerald-300', 'bg-emerald-100');
+        els.autoSaveDot.classList.add('scale-125');
+        clearTimeout(autoSavePulseTimer);
+        autoSavePulseTimer = setTimeout(() => {
+          els.autoSaveIndicator.classList.remove('ring-2', 'ring-emerald-300', 'bg-emerald-100');
+          els.autoSaveDot.classList.remove('scale-125');
+        }, 650);
+      }
+
+      function saveStateToStorage() {
+        if (isInitializing) return;
+        try {
+          const payload = {
+            monthlySip: state.sipAmount,
+            expectedReturn: state.returnRate,
+            years: state.years,
+            stepUp: state.stepUp,
+            initialLumpsum: state.lumpsum,
+            lumpsumOpen: state.lumpsumOpen,
+            adjustInflation: state.inflationEnabled,
+            inflationRate: state.inflationRate,
+            currentAge: state.currentAge,
+            monthlyExpenses: state.monthlyExpenses,
+            firePreset: deriveFirePreset(state.xMultiplier),
+            customMultiplier: state.xMultiplier,
+            chartMode: state.chartType,
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          pulseAutoSave();
+        } catch (err) {
+          console.warn('Unable to save calculator state to localStorage:', err);
+        }
+      }
+
+      function loadStateFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (!saved || typeof saved !== 'object') return;
+
+          state.sipAmount = clampNumber(saved.monthlySip, 500, 500000, DEFAULTS.sipAmount);
+          state.returnRate = clampNumber(saved.expectedReturn, 1, 30, DEFAULTS.returnRate);
+          state.years = clampNumber(saved.years, 1, 40, DEFAULTS.years);
+          state.stepUp = clampNumber(saved.stepUp, 0, 30, DEFAULTS.stepUp);
+          state.lumpsum = clampNumber(saved.initialLumpsum, 0, 10000000, DEFAULTS.lumpsum);
+          state.lumpsumOpen = typeof saved.lumpsumOpen === 'boolean' ? saved.lumpsumOpen : DEFAULTS.lumpsumOpen;
+          state.inflationEnabled = typeof saved.adjustInflation === 'boolean' ? saved.adjustInflation : DEFAULTS.inflationEnabled;
+          state.inflationRate = clampNumber(saved.inflationRate, 1, 15, DEFAULTS.inflationRate);
+          state.currentAge = clampNumber(saved.currentAge, 18, 70, DEFAULTS.currentAge);
+          state.monthlyExpenses = clampNumber(saved.monthlyExpenses, 10000, 1000000, DEFAULTS.monthlyExpenses);
+          state.xMultiplier = clampNumber(saved.customMultiplier, 15, 60, DEFAULTS.xMultiplier);
+          state.firePreset = typeof saved.firePreset === 'string' ? saved.firePreset : deriveFirePreset(state.xMultiplier);
+          state.chartType = saved.chartMode === 'bar' ? 'bar' : 'area';
+        } catch (err) {
+          console.warn('Corrupted or unavailable localStorage; falling back to defaults:', err);
+          Object.assign(state, DEFAULTS);
+        }
+      }
+
+      function syncDOMFromState() {
+        els.sipAmountInput.value = state.sipAmount;
+        els.sipAmountSlider.value = state.sipAmount;
+
+        els.returnRateInput.value = state.returnRate;
+        els.returnRateSlider.value = state.returnRate;
+
+        els.yearsInput.value = state.years;
+        els.yearsSlider.value = state.years;
+
+        els.stepUpInput.value = state.stepUp;
+        els.stepUpSlider.value = state.stepUp;
+
+        els.lumpsumInput.value = state.lumpsum;
+        els.lumpsumSlider.value = state.lumpsum;
+        els.lumpsumPanel.classList.toggle('hidden', !state.lumpsumOpen);
+        els.lumpsumToggleBtn.setAttribute('aria-expanded', String(state.lumpsumOpen));
+        els.lumpsumChevron.classList.toggle('rotate-180', state.lumpsumOpen);
+
+        els.inflationToggle.checked = state.inflationEnabled;
+        els.inflationPanel.classList.toggle('hidden', !state.inflationEnabled);
+        els.inflationRateInput.value = state.inflationRate;
+        els.inflationRateSlider.value = state.inflationRate;
+
+        els.currentAgeInput.value = state.currentAge;
+        els.currentAgeSlider.value = state.currentAge;
+
+        els.expensesInput.value = state.monthlyExpenses;
+        els.expensesSlider.value = state.monthlyExpenses;
+
+        els.xMultiplierInput.value = state.xMultiplier;
+        els.xMultiplierSlider.value = state.xMultiplier;
+
+        const isArea = state.chartType === 'area';
+        els.chartTypeAreaBtn.className = isArea
+          ? 'rounded-lg bg-white px-2.5 py-1 text-indigo-700 shadow-sm transition'
+          : 'rounded-lg px-2.5 py-1 text-slate-500 transition hover:text-slate-800';
+        els.chartTypeBarBtn.className = !isArea
+          ? 'rounded-lg bg-white px-2.5 py-1 text-indigo-700 shadow-sm transition'
+          : 'rounded-lg px-2.5 py-1 text-slate-500 transition hover:text-slate-800';
+      }
+
+      // =========================================================================
+      // 4. Financial Calculation Engine (SIP + FIRE + Expense Multiple + Solver)
+      // =========================================================================
+      /**
+       * Computes future value of a ₹1 starting monthly SIP with given stepUp,
+       * returnRate, and years using beginning-of-month monthly compounding.
+       * Used to solve exact extra monthly SIP needed to close any FIRE shortfall.
+       */
+      function computeUnitStepUpSipFV(returnRate, years, stepUp) {
+        const monthlyRate = returnRate / 12 / 100;
+        let balance = 0;
+        let currentSip = 1;
+
+        for (let year = 1; year <= years; year++) {
+          if (year > 1 && stepUp > 0) {
+            currentSip = currentSip * (1 + stepUp / 100);
+          }
+          for (let month = 1; month <= 12; month++) {
+            balance = (balance + currentSip) * (1 + monthlyRate);
+          }
+        }
+        return balance;
+      }
+
+      /**
+       * Generates the complete year-by-year SIP & FIRE schedule and summary metrics.
+       */
+      function calculateSIPAndFIRE(params) {
+        const {
+          sipAmount,
+          returnRate,
+          years,
+          stepUp,
+          lumpsum,
+          inflationEnabled,
+          inflationRate,
+          currentAge,
+          monthlyExpenses,
+          xMultiplier,
+        } = params;
+
+        const monthlyRate = returnRate / 12 / 100;
+        const annualExpensesToday = monthlyExpenses * 12;
+        const fireTargetToday = annualExpensesToday * xMultiplier;
+        const effectiveInflation = inflationEnabled ? inflationRate / 100 : 0;
+
+        const schedule = [];
+        let balance = lumpsum;
+        let cumulativeInvested = lumpsum;
+        let currentMonthlySIP = sipAmount;
+        let crossoverRow = null;
+
+        for (let year = 1; year <= years; year++) {
+          let yearlySIP = 0;
+
+          if (year > 1 && stepUp > 0) {
+            currentMonthlySIP = currentMonthlySIP * (1 + stepUp / 100);
+          }
+
+          // Month-by-month compounding (beginning-of-month deposit)
+          for (let month = 1; month <= 12; month++) {
+            balance += currentMonthlySIP;
+            cumulativeInvested += currentMonthlySIP;
+            yearlySIP += currentMonthlySIP;
+            balance = balance * (1 + monthlyRate);
+          }
+
+          const age = currentAge + year;
+          const estimatedReturns = Math.max(0, balance - cumulativeInvested);
+          const inflationFactor = Math.pow(1 + effectiveInflation, year);
+          const realValue = balance / inflationFactor;
+
+          // Annual expenses for this year (inflation-adjusted if enabled, else flat)
+          const annualExpensesYearT = annualExpensesToday * inflationFactor;
+          const fireTargetYearT = fireTargetToday * inflationFactor;
+
+          // Annual Expense Multiple achieved so far (e.g., 5.2X, 10.6X, 33.1X)
+          const expenseMultiple = annualExpensesYearT > 0 ? balance / annualExpensesYearT : 0;
+          const fireProgressPct = fireTargetYearT > 0 ? (balance / fireTargetYearT) * 100 : 100;
+
+          const isFirstFireYear = !crossoverRow && balance >= fireTargetYearT;
+
+          const row = {
+            year,
+            age,
+            monthlySIP: currentMonthlySIP,
+            yearlySIP,
+            totalInvested: cumulativeInvested,
+            estimatedReturns,
+            portfolioValue: balance,
+            realValue,
+            annualExpensesYearT,
+            fireTarget: fireTargetYearT,
+            expenseMultiple,
+            fireProgressPct,
+            isFirstFireYear,
+          };
+
+          if (isFirstFireYear) {
+            crossoverRow = row;
+          }
+
+          schedule.push(row);
+        }
+
+        const finalRow = schedule[schedule.length - 1];
+        const endShortfall = Math.max(0, finalRow.fireTarget - finalRow.portfolioValue);
+        const endSurplus = Math.max(0, finalRow.portfolioValue - finalRow.fireTarget);
+
+        // Calculate exact extra starting monthly SIP required if FIRE is not reached
+        let extraMonthlySipNeeded = 0;
+        if (!crossoverRow && endShortfall > 0) {
+          const unitFv = computeUnitStepUpSipFV(returnRate, years, stepUp);
+          if (unitFv > 0) {
+            extraMonthlySipNeeded = Math.ceil(endShortfall / unitFv);
+          }
+        }
+
+        return {
+          schedule,
+          summary: {
+            totalInvested: finalRow.totalInvested,
+            estimatedReturns: finalRow.estimatedReturns,
+            totalCorpus: finalRow.portfolioValue,
+            realCorpus: finalRow.realValue,
+            fireTargetToday,
+            fireTargetEnd: finalRow.fireTarget,
+            endFireProgressPct: finalRow.fireProgressPct,
+            endExpenseMultiple: finalRow.expenseMultiple,
+            crossoverRow,
+            endShortfall,
+            endSurplus,
+            extraMonthlySipNeeded,
+          },
+        };
+      }
+
+      // =========================================================================
+      // 5. Chart Rendering (Chart.js)
+      // =========================================================================
+      function renderDonutChart(invested, returns) {
+        try {
+          const ctx = els.donutCanvas.getContext('2d');
+          const dataValues = [Math.round(invested), Math.round(returns)];
+
+          if (donutChartInstance) {
+            donutChartInstance.data.datasets[0].data = dataValues;
+            donutChartInstance.update('none');
+            return;
+          }
+
+          donutChartInstance = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+              labels: ['Invested Amount', 'Est. Returns'],
+              datasets: [
+                {
+                  data: dataValues,
+                  backgroundColor: ['#4f46e5', '#10b981'],
+                  hoverBackgroundColor: ['#4338ca', '#059669'],
+                  borderWidth: 0,
+                  hoverOffset: 6,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '72%',
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  backgroundColor: '#0f172a',
+                  padding: 10,
+                  cornerRadius: 10,
+                  callbacks: {
+                    label: (context) => {
+                      const val = context.parsed || 0;
+                      return ` ${context.label}: ${formatIndianShort(val)} (${formatINR(val)})`;
+                    },
+                  },
+                },
+              },
+            },
+          });
+        } catch (err) {
+          console.error('Error rendering donut chart:', err);
+        }
+      }
+
+      function renderGrowthChart(schedule) {
+        try {
+          const ctx = els.growthCanvas.getContext('2d');
+          const labels = schedule.map((row) => `Yr ${row.year} (${row.age})`);
+          const investedData = schedule.map((row) => Math.round(row.totalInvested));
+          const returnsData = schedule.map((row) => Math.round(row.estimatedReturns));
+          const totalData = schedule.map((row) => Math.round(row.portfolioValue));
+          const realData = schedule.map((row) => Math.round(row.realValue));
+          const fireTargetData = schedule.map((row) => Math.round(row.fireTarget));
+
+          const isBar = state.chartType === 'bar';
+
+          const datasets = isBar
+            ? [
+                {
+                  label: 'Total Invested',
+                  data: investedData,
+                  backgroundColor: '#6366f1',
+                  borderRadius: { topLeft: 0, topRight: 0, bottomLeft: 4, bottomRight: 4 },
+                  stack: 'corpus',
+                  order: 3,
+                },
+                {
+                  label: 'Est. Returns',
+                  data: returnsData,
+                  backgroundColor: '#10b981',
+                  borderRadius: { topLeft: 4, topRight: 4, bottomLeft: 0, bottomRight: 0 },
+                  stack: 'corpus',
+                  order: 2,
+                },
+              ]
+            : [
+                {
+                  label: 'Projected Corpus',
+                  data: totalData,
+                  borderColor: '#10b981',
+                  backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                  borderWidth: 2.5,
+                  fill: true,
+                  tension: 0.35,
+                  pointRadius: schedule.length > 20 ? 0 : 2.5,
+                  pointHoverRadius: 5,
+                  order: 2,
+                },
+                {
+                  label: 'Total Invested',
+                  data: investedData,
+                  borderColor: '#4f46e5',
+                  backgroundColor: 'rgba(79, 70, 229, 0.14)',
+                  borderWidth: 2.2,
+                  fill: true,
+                  tension: 0.35,
+                  pointRadius: schedule.length > 20 ? 0 : 2,
+                  pointHoverRadius: 5,
+                  order: 3,
+                },
+              ];
+
+          // Dashed Coral/Rose FIRE Target Line
+          datasets.push({
+            type: 'line',
+            label: state.inflationEnabled ? 'FIRE Target (Infl. Adj.)' : "FIRE Target (Today's ₹)",
+            data: fireTargetData,
+            borderColor: '#f43f5e',
+            backgroundColor: 'transparent',
+            borderWidth: 2.5,
+            borderDash: [7, 5],
+            fill: false,
+            tension: 0.25,
+            pointRadius: 0,
+            pointHoverRadius: 6,
+            pointHoverBackgroundColor: '#f43f5e',
+            order: 0,
+          });
+
+          // Optional dashed Amber Real Value (Today's ₹) curve
+          if (state.inflationEnabled) {
+            datasets.push({
+              type: 'line',
+              label: "Real Value (Today's ₹)",
+              data: realData,
+              borderColor: '#f59e0b',
+              backgroundColor: 'transparent',
+              borderWidth: 2,
+              borderDash: [3, 3],
+              fill: false,
+              tension: 0.35,
+              pointRadius: 0,
+              pointHoverRadius: 5,
+              order: 1,
+            });
+          }
+
+          if (growthChartInstance) {
+            growthChartInstance.destroy();
+          }
+
+          growthChartInstance = new Chart(ctx, {
+            type: isBar ? 'bar' : 'line',
+            data: { labels, datasets },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: {
+                mode: 'index',
+                intersect: false,
+              },
+              plugins: {
+                legend: {
+                  position: 'bottom',
+                  labels: {
+                    usePointStyle: true,
+                    boxWidth: 8,
+                    padding: 12,
+                    font: { family: 'Inter', size: 11, weight: '600' },
+                    color: '#475569',
+                  },
+                },
+                tooltip: {
+                  backgroundColor: '#0f172a',
+                  padding: 12,
+                  cornerRadius: 10,
+                  titleFont: { family: 'Inter', size: 12, weight: '700' },
+                  bodyFont: { family: 'Inter', size: 11 },
+                  callbacks: {
+                    label: (context) => {
+                      const val = context.parsed.y || 0;
+                      return ` ${context.dataset.label}: ${formatIndianShort(val)} (${formatINR(val)})`;
+                    },
+                  },
+                },
+              },
+              scales: {
+                x: {
+                  stacked: isBar,
+                  grid: { display: false },
+                  ticks: {
+                    color: '#64748b',
+                    font: { family: 'Inter', size: 10 },
+                    maxTicksLimit: 7,
+                  },
+                },
+                y: {
+                  stacked: isBar,
+                  border: { display: false },
+                  grid: { color: '#f1f5f9' },
+                  ticks: {
+                    color: '#64748b',
+                    font: { family: 'Inter', size: 11 },
+                    callback: (value) => formatIndianShort(value),
+                  },
+                },
+              },
+            },
+          });
+        } catch (err) {
+          console.error('Error rendering growth chart:', err);
+        }
+      }
+
+      // =========================================================================
+      // 6. UI Update Pipeline (Banner, KPIs, Presets, Charts, Table)
+      // =========================================================================
+      function updateFirePresetButtons() {
+        const x = state.xMultiplier;
+        const isNamedPreset = Object.prototype.hasOwnProperty.call(FIRE_PRESETS, x);
+
+        els.presetBtns.forEach((btn) => {
+          const presetVal = btn.getAttribute('data-fire-preset');
+          const isActive =
+            (isNamedPreset && Number(presetVal) === x) ||
+            (!isNamedPreset && presetVal === 'custom');
+
+          if (isActive) {
+            btn.className =
+              'fire-preset-btn rounded-xl border-2 border-indigo-600 bg-indigo-50 px-2.5 py-2.5 text-center shadow-sm transition';
+            btn.querySelector('span:first-child').className = 'block text-xs font-bold text-indigo-800';
+            btn.querySelector('span:last-child').className = 'block text-[10px] font-medium text-indigo-600';
+          } else {
+            btn.className =
+              'fire-preset-btn rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2.5 text-center transition hover:border-indigo-300';
+            btn.querySelector('span:first-child').className = 'block text-xs font-bold text-slate-800';
+            btn.querySelector('span:last-child').className = 'block text-[10px] font-medium text-slate-500';
+          }
+        });
+      }
+
+      function renderFireStatusBanner(summary) {
+        const presetLabel = FIRE_PRESETS[state.xMultiplier] || 'Custom FIRE';
+        els.firePresetTag.textContent = `${presetLabel} (${state.xMultiplier}X)`;
+
+        const progressPct = summary.endFireProgressPct;
+        const clampedBarWidth = Math.min(100, Math.max(0, progressPct));
+        els.fireProgressBig.textContent = `${progressPct.toFixed(1)}%`;
+        els.fireProgressBar.style.width = `${clampedBarWidth}%`;
+
+        if (summary.crossoverRow) {
+          // Achieved State (Emerald)
+          const { year, age, fireTarget } = summary.crossoverRow;
+          els.fireStatusBanner.className =
+            'rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-emerald-50/40 p-5 shadow-sm transition-all sm:p-6';
+          els.fireStatusBadge.className =
+            'inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold text-white shadow-sm';
+          els.fireStatusBadge.textContent = `🔥 FIRE Achieved in Year ${year} (Age ${age})`;
+
+          els.fireStatusSubtitle.innerHTML = `Your portfolio crosses the ${
+            state.inflationEnabled ? 'inflation-adjusted ' : ''
+          }FIRE target of <strong class="text-slate-900">${formatIndianShort(fireTarget)}</strong> in Year ${year} (${summary.endExpenseMultiple.toFixed(1)}X achieved by Year ${state.years}).`;
+
+          els.fireProgressBig.className = 'text-2xl font-extrabold text-emerald-700 tabular-nums';
+          els.fireProgressBar.className = 'h-full rounded-full bg-emerald-500 transition-all duration-300';
+
+          els.fireActionText.innerHTML = `Projected Surplus at Year ${state.years}: <strong class="text-emerald-700">${formatIndianShort(
+            summary.endSurplus
+          )}</strong> (${formatINR(summary.endSurplus)}) above target.`;
+          els.fireActionRight.textContent = `Yr ${state.years} Target: ${formatIndianShort(summary.fireTargetEnd)}`;
+        } else {
+          // Not Achieved State (Amber/Coral)
+          els.fireStatusBanner.className =
+            'rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50/80 via-white to-rose-50/40 p-5 shadow-sm transition-all sm:p-6';
+          els.fireStatusBadge.className =
+            'inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-3 py-1 text-xs font-bold text-white shadow-sm';
+          els.fireStatusBadge.textContent = `⏳ ${progressPct.toFixed(1)}% of FIRE Target Reached (${summary.endExpenseMultiple.toFixed(1)}X / ${state.xMultiplier}X)`;
+
+          els.fireStatusSubtitle.innerHTML = `Projected shortfall of <strong class="text-rose-600">${formatIndianShort(
+            summary.endShortfall
+          )}</strong> against your Year ${state.years} FIRE target of <strong class="text-slate-900">${formatIndianShort(
+            summary.fireTargetEnd
+          )}</strong>.`;
+
+          els.fireProgressBig.className = 'text-2xl font-extrabold text-amber-600 tabular-nums';
+          els.fireProgressBar.className = 'h-full rounded-full bg-gradient-to-r from-amber-500 to-rose-500 transition-all duration-300';
+
+          els.fireActionText.innerHTML = `💡 <strong>Actionable Tip:</strong> Increase starting Monthly SIP by <strong class="text-indigo-700">${formatINR(
+            summary.extraMonthlySipNeeded
+          )}</strong> to reach 100% FIRE (${state.xMultiplier}X) in ${state.years} years.`;
+          els.fireActionRight.textContent = `Shortfall: ${formatIndianShort(summary.endShortfall)}`;
+        }
+      }
+
+      /**
+       * Returns badge styling classes for the Expense Multiple (X) column
+       * based on target achievement and key FIRE milestones (5X, 10X, 25X, Target X).
+       */
+      function getExpenseMultipleBadge(multiple, targetX) {
+        const formatted = `${multiple.toFixed(1)}X`;
+        if (multiple >= targetX) {
+          return `<span class="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white shadow-sm">${formatted}</span>`;
+        }
+        if (multiple >= 25) {
+          return `<span class="inline-flex items-center rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-bold text-indigo-800 ring-1 ring-indigo-200">${formatted}</span>`;
+        }
+        if (multiple >= 10) {
+          return `<span class="inline-flex items-center rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-bold text-sky-700 ring-1 ring-sky-200/80">${formatted}</span>`;
+        }
+        if (multiple >= 5) {
+          return `<span class="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700 ring-1 ring-amber-200/70">${formatted}</span>`;
+        }
+        return `<span class="text-xs font-semibold text-slate-600">${formatted}</span>`;
+      }
+
+      function renderScheduleTable(schedule) {
+        const showReal = state.inflationEnabled;
+
+        // Toggle Real Value header visibility & update FIRE Target header label
+        els.thRealValue.classList.toggle('hidden', !showReal);
+        els.thFireTarget.textContent = showReal ? 'FIRE Target (Infl. Adj.)' : "FIRE Target (Today's ₹)";
+
+        const rowsHtml = schedule
+          .map((row) => {
+            const isFireRow = row.isFirstFireYear;
+            const rowClasses = isFireRow
+              ? 'bg-emerald-50/85 font-medium transition hover:bg-emerald-100/75'
+              : 'transition hover:bg-indigo-50/30';
+
+            const fireBadge = isFireRow
+              ? `<span class="ml-1.5 inline-flex items-center rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white shadow-sm">🔥 FIRE</span>`
+              : '';
+
+            const progressBadgeColor =
+              row.fireProgressPct >= 100
+                ? 'bg-emerald-100 text-emerald-800'
+                : row.fireProgressPct >= 60
+                ? 'bg-indigo-50 text-indigo-700'
+                : 'bg-slate-100 text-slate-600';
+
+            const realValueCell = showReal
+              ? `<td class="px-4 py-3 text-right font-semibold text-amber-700">${formatINR(row.realValue)}</td>`
+              : '';
+
+            const multipleBadge = getExpenseMultipleBadge(row.expenseMultiple, state.xMultiplier);
+
+            return `
+              <tr class="${rowClasses}">
+                <td class="whitespace-nowrap px-4 py-3 font-semibold text-slate-900">
+                  Year ${row.year}${fireBadge}
+                </td>
+                <td class="px-4 py-3 text-center font-medium text-slate-600">${row.age}</td>
+                <td class="px-4 py-3 text-right text-slate-600">${formatINR(row.yearlySIP)}</td>
+                <td class="px-4 py-3 text-right font-medium text-indigo-700">${formatINR(row.totalInvested)}</td>
+                <td class="px-4 py-3 text-right font-bold text-slate-900">${formatINR(row.portfolioValue)}</td>
+                ${realValueCell}
+                <td class="px-4 py-3 text-right font-semibold text-rose-700">${formatINR(row.fireTarget)}</td>
+                <td class="px-4 py-3 text-right">${multipleBadge}</td>
+                <td class="px-4 py-3 text-right">
+                  <span class="inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${progressBadgeColor}">
+                    ${row.fireProgressPct.toFixed(1)}%
+                  </span>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        els.scheduleTableBody.innerHTML = rowsHtml;
+      }
+
+      function updateCalculator() {
+        try {
+          const { schedule, summary } = calculateSIPAndFIRE(state);
+          currentSchedule = schedule;
+
+          // Update Input Helper Labels
+          els.sipAmountFormatted.textContent = `${formatINR(state.sipAmount)} / month`;
+          els.lumpsumFormatted.textContent = formatIndianShort(state.lumpsum);
+          els.lumpsumSummaryHint.textContent =
+            state.lumpsum > 0
+              ? `Included • ${formatIndianShort(state.lumpsum)} (${formatINR(state.lumpsum)})`
+              : 'Optional • Currently ₹0';
+          els.lumpsumSummaryHint.className =
+            state.lumpsum > 0
+              ? 'text-[11px] font-medium text-indigo-600'
+              : 'text-[11px] font-medium text-slate-500';
+
+          els.horizonAgeHint.textContent = `Horizon ends at Age ${state.currentAge + state.years}`;
+          els.annualExpensesLive.textContent = `${formatIndianShort(state.monthlyExpenses * 12)} / yr`;
+          els.expensesFormatted.textContent = `${formatINR(state.monthlyExpenses)} / mo`;
+
+          const swr = (100 / state.xMultiplier).toFixed(2);
+          els.swrLiveBadge.textContent = `${swr}% SWR`;
+
+          updateFirePresetButtons();
+
+          // Update FIRE Status Banner
+          renderFireStatusBanner(summary);
+
+          // Update 4 KPI Cards
+          els.kpiInvestedShort.textContent = formatIndianShort(summary.totalInvested);
+          els.kpiInvestedExact.textContent = formatINR(summary.totalInvested);
+
+          els.kpiReturnsShort.textContent = formatIndianShort(summary.estimatedReturns);
+          els.kpiReturnsExact.textContent = formatINR(summary.estimatedReturns);
+
+          const multiplier = summary.totalInvested > 0 ? summary.totalCorpus / summary.totalInvested : 1;
+          const gainPct = summary.totalInvested > 0 ? (summary.estimatedReturns / summary.totalInvested) * 100 : 0;
+          els.kpiMultiplierBadge.textContent = `${multiplier.toFixed(1)}x`;
+          els.kpiGainPct.textContent = `+${Math.round(gainPct).toLocaleString('en-IN')}%`;
+
+          els.kpiTotalShort.textContent = formatIndianShort(summary.totalCorpus);
+          els.kpiTotalExact.textContent = formatINR(summary.totalCorpus);
+
+          if (state.inflationEnabled) {
+            els.kpiRealSubtitleRow.classList.remove('hidden');
+            els.kpiRealShort.textContent = formatIndianShort(summary.realCorpus);
+          } else {
+            els.kpiRealSubtitleRow.classList.add('hidden');
+          }
+
+          els.kpiFireTodayShort.textContent = formatIndianShort(summary.fireTargetToday);
+          els.kpiFireTodayExact.textContent = formatINR(summary.fireTargetToday);
+          els.kpiFireFutureLabel.textContent = state.inflationEnabled
+            ? `Infl. Adj. (Yr ${state.years}):`
+            : `Flat Target (Yr ${state.years}):`;
+          els.kpiFireFutureShort.textContent = formatIndianShort(summary.fireTargetEnd);
+
+          // Donut Percentages
+          const investedPct = summary.totalCorpus > 0 ? (summary.totalInvested / summary.totalCorpus) * 100 : 100;
+          const returnsPct = summary.totalCorpus > 0 ? (summary.estimatedReturns / summary.totalCorpus) * 100 : 0;
+          els.donutCenterPct.textContent = `${returnsPct.toFixed(1)}%`;
+          els.legendInvestedPct.textContent = `${investedPct.toFixed(1)}%`;
+          els.legendReturnsPct.textContent = `${returnsPct.toFixed(1)}%`;
+
+          // Charts & Table
+          renderDonutChart(summary.totalInvested, summary.estimatedReturns);
+          renderGrowthChart(schedule);
+          renderScheduleTable(schedule);
+
+          // Persist current state to localStorage
+          saveStateToStorage();
+        } catch (err) {
+          console.error('Error updating calculator:', err);
+        }
+      }
+
+      // =========================================================================
+      // 7. Synchronized Slider & Numeric Input Binding
+      // =========================================================================
+      function bindSyncedPair(inputEl, sliderEl, stateKey, min, max) {
+        sliderEl.addEventListener('input', () => {
+          const val = parseFloat(sliderEl.value);
+          state[stateKey] = val;
+          inputEl.value = val;
+          updateCalculator();
+        });
+
+        inputEl.addEventListener('input', () => {
+          const val = parseFloat(inputEl.value);
+          if (isNaN(val)) return;
+          const clamped = Math.min(Math.max(val, min), max);
+          state[stateKey] = clamped;
+          sliderEl.value = clamped;
+          updateCalculator();
+        });
+
+        inputEl.addEventListener('blur', () => {
+          let val = parseFloat(inputEl.value);
+          if (isNaN(val) || val < min) val = min;
+          if (val > max) val = max;
+          state[stateKey] = val;
+          inputEl.value = val;
+          sliderEl.value = val;
+          updateCalculator();
+        });
+      }
+
+      bindSyncedPair(els.sipAmountInput, els.sipAmountSlider, 'sipAmount', 500, 500000);
+      bindSyncedPair(els.returnRateInput, els.returnRateSlider, 'returnRate', 1, 30);
+      bindSyncedPair(els.yearsInput, els.yearsSlider, 'years', 1, 40);
+      bindSyncedPair(els.stepUpInput, els.stepUpSlider, 'stepUp', 0, 30);
+      bindSyncedPair(els.lumpsumInput, els.lumpsumSlider, 'lumpsum', 0, 10000000);
+      bindSyncedPair(els.inflationRateInput, els.inflationRateSlider, 'inflationRate', 1, 15);
+      bindSyncedPair(els.currentAgeInput, els.currentAgeSlider, 'currentAge', 18, 70);
+      bindSyncedPair(els.expensesInput, els.expensesSlider, 'monthlyExpenses', 10000, 1000000);
+      bindSyncedPair(els.xMultiplierInput, els.xMultiplierSlider, 'xMultiplier', 15, 60);
+
+      // =========================================================================
+      // 8. Interactive Controls, Presets, Chart Switcher, Reset & CSV Export
+      // =========================================================================
+
+      // FIRE Preset Buttons
+      els.presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.getAttribute('data-fire-preset');
+          if (val === 'custom') {
+            state.firePreset = 'custom';
+            els.xMultiplierInput.focus();
+            els.xMultiplierInput.select();
+            saveStateToStorage();
+            return;
+          }
+          const numericX = parseInt(val, 10);
+          state.xMultiplier = numericX;
+          state.firePreset = deriveFirePreset(numericX);
+          els.xMultiplierInput.value = numericX;
+          els.xMultiplierSlider.value = numericX;
+          updateCalculator();
+        });
+      });
+
+      // Collapsible Lumpsum Accordion
+      els.lumpsumToggleBtn.addEventListener('click', () => {
+        const isHidden = els.lumpsumPanel.classList.toggle('hidden');
+        state.lumpsumOpen = !isHidden;
+        els.lumpsumToggleBtn.setAttribute('aria-expanded', String(state.lumpsumOpen));
+        els.lumpsumChevron.classList.toggle('rotate-180', state.lumpsumOpen);
+        saveStateToStorage();
+      });
+
+      // Inflation Adjustment Toggle
+      els.inflationToggle.addEventListener('change', () => {
+        state.inflationEnabled = els.inflationToggle.checked;
+        els.inflationPanel.classList.toggle('hidden', !state.inflationEnabled);
+        updateCalculator();
+      });
+
+      // Chart Type Toggle (Area vs. Stacked Bar)
+      function setChartType(type) {
+        state.chartType = type;
+        const isArea = type === 'area';
+
+        els.chartTypeAreaBtn.className = isArea
+          ? 'rounded-lg bg-white px-2.5 py-1 text-indigo-700 shadow-sm transition'
+          : 'rounded-lg px-2.5 py-1 text-slate-500 transition hover:text-slate-800';
+
+        els.chartTypeBarBtn.className = !isArea
+          ? 'rounded-lg bg-white px-2.5 py-1 text-indigo-700 shadow-sm transition'
+          : 'rounded-lg px-2.5 py-1 text-slate-500 transition hover:text-slate-800';
+
+        renderGrowthChart(currentSchedule);
+        saveStateToStorage();
+      }
+
+      els.chartTypeAreaBtn.addEventListener('click', () => setChartType('area'));
+      els.chartTypeBarBtn.addEventListener('click', () => setChartType('bar'));
+
+      // Reset to Defaults & Clear localStorage
+      els.resetBtn.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {
+          console.warn('Unable to clear localStorage:', err);
+        }
+
+        isInitializing = true;
+        Object.assign(state, DEFAULTS);
+        syncDOMFromState();
+        updateCalculator();
+        isInitializing = false;
+
+        showToast('Saved data cleared & reset to defaults');
+      });
+
+      // Download Year-by-Year Schedule as CSV (exports all currently visible columns)
+      els.downloadCsvBtn.addEventListener('click', () => {
+        try {
+          if (!currentSchedule.length) return;
+
+          const showReal = state.inflationEnabled;
+          const headers = [
+            'Year',
+            'Age',
+            'Yearly SIP (INR)',
+            'Total Invested (INR)',
+            'Portfolio Value (INR)',
+          ];
+
+          if (showReal) {
+            headers.push("Real Value Today's INR");
+          }
+
+          headers.push(
+            showReal ? 'FIRE Target Infl Adj (INR)' : "FIRE Target Today's INR",
+            'Expense Multiple (X)',
+            'FIRE Progress (%)',
+            'FIRE Milestone'
+          );
+
+          const csvRows = [headers.join(',')];
+
+          currentSchedule.forEach((row) => {
+            const cols = [
+              row.year,
+              row.age,
+              Math.round(row.yearlySIP),
+              Math.round(row.totalInvested),
+              Math.round(row.portfolioValue),
+            ];
+
+            if (showReal) {
+              cols.push(Math.round(row.realValue));
+            }
+
+            cols.push(
+              Math.round(row.fireTarget),
+              `${row.expenseMultiple.toFixed(1)}X`,
+              row.fireProgressPct.toFixed(1),
+              row.isFirstFireYear ? 'FIRE Achieved' : ''
+            );
+
+            csvRows.push(cols.join(','));
+          });
+
+          const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.setAttribute('download', `SIP_FIRE_Schedule_${state.xMultiplier}X_${state.years}Yrs.csv`);
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+
+          showToast('SIP & FIRE CSV schedule downloaded');
+        } catch (err) {
+          console.error('CSV export failed:', err);
+          showToast('Unable to download CSV');
+        }
+      });
+
+      // =========================================================================
+      // 9. Initial Render on Load
+      // =========================================================================
+      // 9. Initial Render on Load (Restore Saved State)
+      // =========================================================================
+      window.addEventListener('DOMContentLoaded', () => {
+        loadStateFromStorage();
+        syncDOMFromState();
+        updateCalculator();
+        isInitializing = false;
+      });
+    })();
+  </script>
+</body>
+</html>
